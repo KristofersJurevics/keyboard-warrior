@@ -1,0 +1,38 @@
+{
+  "name": "trapped-checkout-journey",
+  "description": "Keyboard-only checkout flow with synthetic test values (never real credentials).",
+  "start": "document",
+  "steps": [
+    {
+      "action": "Tab",
+      "expect": "Skip to main content",
+      "note": "First Tab should land on the skip link or primary landmark link."
+    },
+    {
+      "action": "Tab",
+      "target_selector": "#email",
+      "input": "knight@example.test",
+      "expect_label": "Email for receipt"
+    },
+    {
+      "action": "Tab",
+      "target_selector": "#shipping-city",
+      "input": "Camelot"
+    },
+    {
+      "action": "Tab",
+      "expect_role": "button",
+      "expect_name": "Complete Purchase"
+    },
+    {
+      "action": "Enter",
+      "target_name": "Complete Purchase",
+      "note": "Activating checkout button must open confirmation dialog."
+    },
+    {
+      "action": "Escape",
+      "expect_return_focus": "Complete Purchase",
+      "note": "Pressing Escape must dismiss the modal and restore focus to the trigger."
+    }
+  ]
+}

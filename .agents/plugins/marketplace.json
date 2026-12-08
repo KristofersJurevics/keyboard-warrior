@@ -1,0 +1,13 @@
+{
+  "name": "keyboard-warrior-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "keyboard-warrior",
+      "source": "./",
+      "description": "Audit HTML, JSX/TSX, Vue, and localhost apps for keyboard traps, broken modals, missing accessible names, CSS focus-ring suppression, and contrast failures, then forge verified semantic repairs."
+    }
+  ]
+}

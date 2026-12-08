@@ -1,0 +1,168 @@
+$ keywar --version
+Keyboard Warrior (keywar) 0.1.0
+
+$ keywar doctor
+Keyboard Warrior (keywar v0.1.0) — Armory Doctor
+  Python runtime        : 3.11.18 (zero-dependency core ready)
+  Optional Playwright   : not installed (static parser + Edge fallback active)
+  Optional axe-core     : not installed
+  Headless browser      : C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+  Demo checkout fixture : ready (C:\Users\himan\PycharmProjects\Here I make my Skills\keyboard-warrior\keyboard-warrior\examples\trapped-checkout)
+
+$ keywar demo --verbose
+=== Keyboard Warrior (keywar v0.1.0) — Dungeon Trap (Mouse Required) ===
+Target  : C:\Users\himan\PycharmProjects\Here I make my Skills\keyboard-warrior\keyboard-warrior\examples\trapped-checkout\checkout_broken.html
+Command : demo | Status: [FAIL] | Score: 0/100
+Knight  : Halt! Mouse tyranny lurks in the DOM — clickable <div> traps block the righteous Tab key! (Auto-repair preview lifts score from 0/100 to 100/100!)
+
+Check Matrix (5-State Taxonomy):
+  - mouse_only_traps     [FAIL]
+  - tabindex_order       [FAIL]
+  - modal_containment    [FAIL]
+  - accessible_names     [FAIL]
+  - focus_visible        [FAIL]
+  - skip_link            [WARNING]
+  - aria_hidden_focus    [PASS]
+  - color_contrast       [FAIL]
+  - flow_walk            [FAIL]
+  - browser_probe        [NOT_RUN]
+
+Sequential Tab Order (8 focusable stops):
+  #1  input#email            role=textbox    name='(unnamed!)' (L55)
+  #2  a@L42                  role=link       name='Catalog' (L42)
+  #3  a@L43                  role=link       name='Cart (2)' (L43)
+  #4  a@L44                  role=link       name='Account' (L44)
+  #5  a@L45                  role=link       name='Support' (L45)
+  #6  input#shipping-city    role=textbox    name='Shipping City' (L58)
+  #7  button.help-icon       role=button     name='(unnamed!)' (L64)
+  #8  button#confirm-yes     role=button     name='Confirm' (L71) [in-modal]
+
+Findings (10):
+  [FAIL] KEY-01 Mouse-Only Clickable Element Trap — div.pay-btn (L61)
+         Clickable <div> ('Complete Purchase') uses a click handler without native interactive semantics or keyboard focusability/handler.
+         Evidence : tag=<div> role=div tabindex=None keydown=False
+         Fix      : Replace <div> with <button type="button"> (or add role="button", tabIndex=0, and Enter/Space keydown handler).
+  [FAIL] KEY-01 Mouse-Only Clickable Element Trap — div.close-x (L72)
+         Clickable <div> ('Close') uses a click handler without native interactive semantics or keyboard focusability/handler.
+         Evidence : tag=<div> role=div tabindex=None keydown=False
+         Fix      : Replace <div> with <button type="button"> (or add role="button", tabIndex=0, and Enter/Space keydown handler).
+  [FAIL] KEY-02 Positive tabindex Breaks DOM Reading Order — input#email (L55)
+         input#email sets tabindex="3", jumping ahead of earlier controls and scrambling Tab order.
+         Evidence : tabindex=3 -> forced Tab stop #1
+         Fix      : Remove positive tabindex (or use tabindex="0") and order elements naturally in the DOM.
+  [FAIL] KEY-03 Broken Modal Keyboard Trap — div#confirm-modal (L68)
+         Modal div#confirm-modal lacks Escape key handler, focus restoration to trigger on close.
+         Evidence : escape=False, close_btn=True, focus_return=False
+         Fix      : Add an Escape keydown listener, a semantic <button> close control, and restore focus to the opener element on close.
+  [FAIL] KEY-04 Form Input Uses Placeholder Instead of Label — input#email (L55)
+         input#email relies on placeholder="Email for receipt" without a <label for>, aria-label, or aria-labelledby.
+         Evidence : name_source=placeholder-only
+         Fix      : Add <label for="email">...</label> or aria-label.
+  [FAIL] KEY-04 Interactive Control Missing Accessible Name — button.help-icon (L64)
+         <button> (button.help-icon) is an empty icon/button with no text, aria-label, or aria-labelledby.
+         Evidence : role=button, text=''
+         Fix      : Provide visible button text or a descriptive aria-label="...".
+  [FAIL] KEY-05 Focus Indicator Suppressed Without Replacement — *:focus (L12)
+         Selector `*:focus` disables focus rings (`outline: none`), making keyboard focus invisible.
+         Evidence : outline: none
+         Fix      : Replace with `:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }`.
+  [WARNING] KEY-06 Missing Skip-to-Main-Content Link — body (L1)
+         Page contains navigation or 4+ controls without an early skip link (`<a href="#main-content">Skip to main content</a>`).
+         Evidence : tab_stops=8, skip_links=0
+         Fix      : Add `<a class="skip-link" href="#main-content">Skip to main content</a>` as the first focusable control.
+  [FAIL] KEY-08 Low WCAG 2.1 Color Contrast — .low-contrast-note (L25)
+         Selector `.low-contrast-note` has contrast ratio 1.48:1 (#cbd5e1 on #ffffff), below 4.5:1 minimum.
+         Evidence : contrast=1.48:1 (required >= 4.5:1)
+         Fix      : Darken text or increase background contrast to reach at least 4.5:1 for normal text.
+  [FAIL] FLOW-01 Keyboard Journey Blocked by Mouse-Only Control — div.pay-btn (L61)
+         Target 'Complete Purchase' is trapped on mouse-only <div> (line 61) outside Tab order!
+         Fix      : Replace <div> with semantic <button type="button">.
+
+Keyboard Journey (6 steps):
+  Step 1: Tab       -> input#email [FAIL] Target 'Skip to main content' not reachable in expected Tab order (landed on input#email).
+  Step 2: Tab       -> a@L42 [FAIL] Target '#email' not reachable in expected Tab order (landed on a@L42).
+  Step 3: Tab       -> input#shipping-city (Shipping City) [PASS] Reached via Tab at stop #6 (synthetic input: 'Camelot')
+  Step 4: Tab       -> div.pay-btn [UNREACHABLE] [FAIL] Target 'Complete Purchase' is trapped on mouse-only <div> (line 61) outside Tab order!
+  Step 5: Enter     -> input#shipping-city [FAIL] Could not activate 'Complete Purchase' with Enter because focus never reached it.
+  Step 6: Escape    -> div#confirm-modal [FAIL] Modal div#confirm-modal trapped keyboard user on Escape (missing Escape handler, focus restoration).
+
+Applied Semantic Repairs (9):
+  * [semantic-button] Converted mouse-only <div onclick=...> into semantic <button type="button" class="pay-btn" onclick="openConfirmModal()">
+  * [semantic-button] Converted mouse-only <div onclick=...> into semantic <button type="button" class="close-x" onclick="closeModal()">
+  * [tabindex-order] Normalized tabindex="3" to "0"
+  * [form-label] Added <label for="email">Email for receipt</label>
+  * [button-name] Added aria-label="Checkout help" to empty <button>
+  * [focus-visible] Replaced `outline: none` with visible `:focus-visible` 3px focus ring
+  * [skip-link] Added early `<a href="#main-content">Skip to main content</a>`
+  * [contrast] Updated low-contrast color #cbd5e1 on #ffffff to #334155 (>= 4.5:1)
+  * [modal-escape-html] Injected Escape dismissal & focus restoration listener for div#confirm-modal
+
+Unified Diff Preview:
+  --- a/C:\Users\himan\PycharmProjects\Here I make my Skills\keyboard-warrior\keyboard-warrior\examples\trapped-checkout\checkout_broken.html
+  +++ b/C:\Users\himan\PycharmProjects\Here I make my Skills\keyboard-warrior\keyboard-warrior\examples\trapped-checkout\checkout_broken.html
+  @@ -11,8 +11,9 @@
+         margin: 2rem;
+       }
+       /* Anti-pattern: removes keyboard focus ring with no :focus-visible replacement */
+  -    *:focus {
+  -      outline: none;
+  +    :focus-visible {
+  +      outline: 3px solid #1d4ed8;
+  +      outline-offset: 2px;
+       }
+       .nav-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+       .pay-btn {
+  @@ -24,7 +25,7 @@
+         cursor: pointer;
+       }
+       .low-contrast-note {
+  -      color: #cbd5e1;
+  +      color: #334155;
+         background: #ffffff;
+         font-size: 14px;
+       }
+  @@ -37,6 +38,7 @@
+     </style>
+   </head>
+   <body>
+  +  <a class="skip-link" href="#main-content">Skip to main content</a>
+     <header>
+       <nav class="nav-bar" aria-label="Store navigation">
+         <a href="/catalog">Catalog</a>
+  @@ -52,16 +54,17 @@
+   
+       <form id="checkout-form">
+         <!-- Missing label & only placeholder -->
+  -      <input id="email" type="email" placeholder="Email for receipt" tabindex="3" />
+  +      <label for="email">Email for receipt</label>
+  +      <input id="email" type="email" placeholder="Email for receipt" tabindex="0" />
+   
+         <label for="shipping-city">Shipping City</label>
+         <input id="shipping-city" type="text" />
+   
+         <!-- Mouse-only div trap: no role, no tabindex, no keyboard handler -->
+  -      <div class="pay-btn" onclick="openConfirmModal()">Complete Purchase</div>
+  +      <button type="button" class="pay-btn" onclick="openConfirmModal()">Complete Purchase</button>
+   
+         <!-- Icon-only button missing accessible name -->
+  -      <button type="button" class="help-icon" title=""></button>
+  +      <button type="button" class="help-icon" title="" aria-label="Checkout help"></button>
+       </form>
+   
+       <!-- Broken modal: role="dialog" + aria-modal="true" but NO Escape handler, NO focus return -->
+  @@ -69,7 +72,7 @@
+         <h2>Confirm Royal Order</h2>
+         <p>Total: 42 Gold Coins</p>
+         <button id="confirm-yes" type="button" onclick="submitOrder()">Confirm</button>
+  -      <div class="close-x" onclick="closeModal()">Close</div>
+  +      <button type="button" class="close-x" onclick="closeModal()">Close</button>
+       </div>
+     </main>
+
+Notice: Automated DOM, ARIA, and keyboard checks catch focus traps, missing labels, and color contrast failures, but do not prove full WCAG 2.2 AA/AAA conformance — manual keyboard and screen-reader testing remains essential.
+
+$ keywar fix examples/trapped-checkout/checkout_broken.html --flow flow.json --dry-run --quiet
+[PASS] fix | score=100/100 | tab_stops=11 | fail=0 warn=0 | Mouse-Free Champion
+
+$ keywar audit examples/trapped-checkout/checkout_repaired.html --flow flow.json --format html --output assets/focus-quest-map.html
+Wrote report to focus-quest-map.html

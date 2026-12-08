@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kingdom Market — Accessible Checkout</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      margin: 2rem;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+    }
+    .skip-link:focus-visible {
+      left: 1rem;
+      top: 1rem;
+    }
+    :focus-visible {
+      outline: 3px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+    .nav-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .pay-btn {
+      display: inline-block;
+      padding: 0.75rem 1.25rem;
+      background: #1d4ed8;
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+    }
+    .note {
+      color: #334155;
+      background: #ffffff;
+      font-size: 14px;
+    }
+    .modal-backdrop {
+      border: 2px solid #334155;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <nav class="nav-bar" aria-label="Store navigation">
+      <a href="/catalog">Catalog</a>
+      <a href="/cart">Cart (2)</a>
+      <a href="/account">Account</a>
+      <a href="/support">Support</a>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <h1>Checkout Scroll</h1>
+    <p class="note">Tax is calculated at the final step.</p>
+
+    <form id="checkout-form">
+      <label for="email">Email for receipt</label>
+      <input id="email" type="email" />
+
+      <label for="shipping-city">Shipping City</label>
+      <input id="shipping-city" type="text" />
+
+      <button type="button" id="pay-btn" class="pay-btn" onclick="openConfirmModal()">Complete Purchase</button>
+      <button type="button" class="help-icon" aria-label="Checkout help">?</button>
+    </form>
+
+    <!-- Intentional WAI-ARIA modal: Escape handler + close button + focus return -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Order">
+      <h2>Confirm Royal Order</h2>
+      <p>Total: 42 Gold Coins</p>
+      <button id="confirm-yes" type="button" onclick="submitOrder()">Confirm</button>
+      <button id="confirm-close" type="button" onclick="closeModal()">Close</button>
+    </div>
+  </main>
+
+  <script>
+    let previousFocus = null;
+    const modal = document.getElementById('confirm-modal');
+    const confirmYes = document.getElementById('confirm-yes');
+    const confirmClose = document.getElementById('confirm-close');
+
+    function openConfirmModal() {
+      previousFocus = document.activeElement;
+      modal.style.display = 'block';
+      confirmYes.focus();
+    }
+    function closeModal() {
+      modal.style.display = 'none';
+      if (previousFocus && typeof previousFocus.focus === 'function') {
+        previousFocus.focus();
+      }
+    }
+    modal.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+      if (event.key === 'Tab') {
+        const focusables = [confirmYes, confirmClose];
+        const idx = focusables.indexOf(document.activeElement);
+        if (event.shiftKey && idx === 0) {
+          event.preventDefault();
+          confirmClose.focus();
+        } else if (!event.shiftKey && idx === focusables.length - 1) {
+          event.preventDefault();
+          confirmYes.focus();
+        }
+      }
+    });
+    function submitOrder() {
+      closeModal();
+    }
+  </script>
+</body>
+</html>

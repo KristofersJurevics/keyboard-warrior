@@ -1,0 +1,19 @@
+{
+  "name": "keyboard-warrior",
+  "version": "0.1.0",
+  "description": "Audit HTML, JSX/TSX, Vue, and localhost apps for keyboard traps, broken modals, missing accessible names, CSS focus-ring suppression, and contrast failures, with verified semantic repairs.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/keyboard-warrior",
+  "license": "MIT",
+  "keywords": [
+    "ai-agent-skill",
+    "accessibility",
+    "a11y",
+    "keyboard-navigation",
+    "wcag",
+    "aria",
+    "keywar"
+  ]
+}

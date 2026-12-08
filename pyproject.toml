@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keyboard-warrior"
+version = "0.1.0"
+description = "Audit HTML, JSX/TSX, Vue, and localhost pages for keyboard traps, broken modals, missing accessible names, focus-ring suppression, and contrast failures, with verified semantic repairs."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = ["accessibility", "a11y", "keyboard-navigation", "aria", "wcag", "ai-agent-skill"]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45"]
+
+[project.urls]
+Homepage = "https://github.com/himanshu5trpth/keyboard-warrior"
+Repository = "https://github.com/himanshu5trpth/keyboard-warrior"
+
+[project.scripts]
+keywar = "keywar:main"
+
+[tool.setuptools]
+package-dir = { "" = "keyboard-warrior/scripts" }
+py-modules = ["keywar"]
+packages = ["engine"]

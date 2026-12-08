@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kingdom Market — Broken Checkout</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #ffffff;
+      color: #1e293b;
+      margin: 2rem;
+    }
+    /* Anti-pattern: removes keyboard focus ring with no :focus-visible replacement */
+    *:focus {
+      outline: none;
+    }
+    .nav-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+    .pay-btn {
+      display: inline-block;
+      padding: 0.75rem 1.25rem;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .low-contrast-note {
+      color: #cbd5e1;
+      background: #ffffff;
+      font-size: 14px;
+    }
+    .modal-backdrop {
+      border: 2px solid #94a3b8;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav-bar" aria-label="Store navigation">
+      <a href="/catalog">Catalog</a>
+      <a href="/cart">Cart (2)</a>
+      <a href="/account">Account</a>
+      <a href="/support">Support</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <h1>Checkout Scroll</h1>
+    <p class="low-contrast-note">Tax is calculated at the final step.</p>
+
+    <form id="checkout-form">
+      <!-- Missing label & only placeholder -->
+      <input id="email" type="email" placeholder="Email for receipt" tabindex="3" />
+
+      <label for="shipping-city">Shipping City</label>
+      <input id="shipping-city" type="text" />
+
+      <!-- Mouse-only div trap: no role, no tabindex, no keyboard handler -->
+      <div class="pay-btn" onclick="openConfirmModal()">Complete Purchase</div>
+
+      <!-- Icon-only button missing accessible name -->
+      <button type="button" class="help-icon" title=""></button>
+    </form>
+
+    <!-- Broken modal: role="dialog" + aria-modal="true" but NO Escape handler, NO focus return -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm Order">
+      <h2>Confirm Royal Order</h2>
+      <p>Total: 42 Gold Coins</p>
+      <button id="confirm-yes" type="button" onclick="submitOrder()">Confirm</button>
+      <div class="close-x" onclick="closeModal()">Close</div>
+    </div>
+  </main>
+
+  <script>
+    function openConfirmModal() {
+      document.getElementById('confirm-modal').style.display = 'block';
+    }
+    function closeModal() {
+      document.getElementById('confirm-modal').style.display = 'none';
+    }
+    function submitOrder() {
+      alert('Order placed');
+    }
+  </script>
+</body>
+</html>

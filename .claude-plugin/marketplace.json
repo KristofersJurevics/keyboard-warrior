@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "keyboard-warrior-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Install Keyboard Warrior (/keywar) directly from GitHub.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "keyboard-warrior",
+      "source": "./",
+      "description": "Audit HTML, JSX/TSX, Vue, and localhost apps for keyboard traps, broken modals, missing accessible names, CSS focus-ring suppression, and contrast failures."
+    }
+  ]
+}

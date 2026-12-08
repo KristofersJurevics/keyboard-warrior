@@ -1,0 +1,18 @@
+{
+  "name": "keyboard-warrior",
+  "displayName": "Keyboard Warrior",
+  "version": "0.1.0",
+  "description": "Audit HTML, JSX/TSX, Vue, and localhost apps for keyboard traps, broken modals, missing accessible names, CSS focus-ring suppression, and contrast failures, then forge verified semantic repairs.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "homepage": "https://github.com/himanshu5trpth/keyboard-warrior",
+  "repository": "https://github.com/himanshu5trpth/keyboard-warrior",
+  "license": "MIT",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Run /keywar on my checkout page and show the Tab order plus any mouse-only traps",
+    "Verify whether our modal dialog allows Escape dismissal without breaking intentional focus containment",
+    "Forge semantic button and label repairs for this React modal and replay the Tab walk (--dry-run)"
+  ]
+}

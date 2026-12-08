@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Valid WAI-ARIA Modal Dialog</title>
+  <style>
+    body { background: #ffffff; color: #0f172a; font-family: system-ui, sans-serif; }
+    :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main id="main-content">
+    <button id="open-settings" type="button" onclick="openDialog()">Open Settings</button>
+    <div id="settings-dialog" role="dialog" aria-modal="true" aria-label="Knight Settings">
+      <h2>Knight Settings</h2>
+      <label for="key-repeat">Key Repeat Rate</label>
+      <input id="key-repeat" type="text" value="Fast" />
+      <button id="save-settings" type="button" onclick="closeDialog()">Save</button>
+      <button id="cancel-settings" type="button" onclick="closeDialog()">Cancel</button>
+    </div>
+  </main>
+  <script>
+    let triggerEl = null;
+    const dialog = document.getElementById('settings-dialog');
+    const firstFocusable = document.getElementById('key-repeat');
+    const lastFocusable = document.getElementById('cancel-settings');
+
+    function openDialog() {
+      triggerEl = document.activeElement;
+      dialog.hidden = false;
+      firstFocusable.focus();
+    }
+    function closeDialog() {
+      dialog.hidden = true;
+      if (triggerEl) triggerEl.focus();
+    }
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeDialog();
+      }
+      if (e.key === 'Tab') {
+        if (e.shiftKey && document.activeElement === firstFocusable) {
+          e.preventDefault();
+          lastFocusable.focus();
+        } else if (!e.shiftKey && document.activeElement === lastFocusable) {
+          e.preventDefault();
+          firstFocusable.focus();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

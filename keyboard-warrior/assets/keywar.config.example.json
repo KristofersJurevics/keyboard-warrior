@@ -1,0 +1,7 @@
+{
+  "format": "terminal",
+  "allow_remote": false,
+  "fail_on_trap": false,
+  "verbose": false,
+  "quiet": false
+}
