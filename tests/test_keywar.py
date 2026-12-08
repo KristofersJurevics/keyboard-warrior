@@ -35,6 +35,7 @@ BROKEN_HTML = EXAMPLES_DIR / "checkout_broken.html"
 REPAIRED_HTML = EXAMPLES_DIR / "checkout_repaired.html"
 VALID_MODAL_HTML = EXAMPLES_DIR / "valid_modal.html"
 MODAL_TSX = EXAMPLES_DIR / "Modal.tsx"
+MODAL_SVELTE = EXAMPLES_DIR / "Modal.svelte"
 FLOW_JSON = EXAMPLES_DIR / "flow.json"
 
 
@@ -67,6 +68,37 @@ class TestKeyboardWarriorCore(unittest.TestCase):
         self.assertEqual(tsx_status, STATUS_FAIL)
         self.assertEqual(tsx_checks["mouse_only_traps"], STATUS_FAIL)
         self.assertTrue(any(f.rule_id == "KEY-01" for f in tsx_findings))
+
+    def test_mouse_only_svelte_modal_is_detected(self) -> None:
+        doc = parse_document(MODAL_SVELTE)
+        findings, checks, _, _, _, _ = evaluate_document(doc, mode="audit")
+        self.assertGreaterEqual(sum(f.rule_id == "KEY-01" for f in findings), 2)
+        self.assertEqual(checks["mouse_only_traps"], STATUS_FAIL)
+        self.assertEqual(doc.source_format, "svelte")
+        pay = next(node for node in doc.nodes if node.element_id == "pay")
+        source_line = next(
+            i for i, line in enumerate(MODAL_SVELTE.read_text().splitlines(), 1)
+            if 'id="pay"' in line
+        )
+        self.assertEqual(pay.source_line, source_line)
+
+    def test_svelte_keyboard_handlers_and_modifiers_are_recognized(self) -> None:
+        for event in ("keydown", "keyup"):
+            for modifier in ("", "|preventDefault"):
+                with self.subTest(event=event, modifier=modifier):
+                    source = (
+                        '<div role="button" tabindex="0" on:click={() => save()} '
+                        f'on:{event}{modifier}='
+                        '{(event) => {\n'
+                        'if (event.key === "Enter") save();\n}}>Save</div>'
+                    )
+                    doc = parse_document("Keyboard.svelte", source_text=source)
+                    node = doc.nodes[0]
+                    self.assertIn("onclick", node.attributes)
+                    self.assertTrue(node.has_keyboard_handler)
+                    self.assertFalse(node.clickable_mouse_only)
+                    findings, _, _, _, _, _ = evaluate_document(doc, mode="audit")
+                    self.assertFalse(any(f.rule_id == "KEY-01" for f in findings))
 
     def test_intentional_modal_containment_is_not_flagged_as_trap(self) -> None:
         doc_valid = parse_document(VALID_MODAL_HTML)

@@ -42,8 +42,10 @@ NAMED_COLORS = {
 
 
 def _preprocess_jsx_or_vue(raw: str, fmt: str) -> str:
-    """Normalize JSX/TSX or Vue template syntax into HTMLParser-safe markup while keeping line count."""
+    """Normalize JSX/TSX, Vue or Svelte syntax into HTMLParser-safe markup while keeping line count."""
     text = raw
+    if fmt == "svelte":
+        text = re.sub(r"\bon:(click|keydown|keyup)(?:\|[a-zA-Z0-9_-]+)*(?=\s*=)", r"on\1", text)
     if fmt == "vue":
         text = re.sub(r"@click\b", "onclick", text)
         text = re.sub(r"@keydown(?:\.[a-zA-Z0-9_-]+)?", "onkeydown", text)
@@ -315,6 +317,8 @@ def _detect_format(path: Path | None, source_text: str) -> str:
             return ext.lstrip(".")
         if ext == ".vue":
             return "vue"
+        if ext == ".svelte":
+            return "svelte"
         if ext in (".html", ".htm"):
             return "html"
     if "<template" in source_text and ("@click" in source_text or "export default" in source_text):
@@ -325,7 +329,7 @@ def _detect_format(path: Path | None, source_text: str) -> str:
 
 
 def parse_document(source: str | Path, *, source_text: str | None = None) -> ParsedDocument:
-    """Parse an HTML, JSX/TSX, or Vue file or raw markup string into a ParsedDocument."""
+    """Parse an HTML, JSX/TSX, Vue or Svelte file or raw markup string into a ParsedDocument."""
     if source_text is None:
         path_obj = Path(source)
         raw_text = path_obj.read_text(encoding="utf-8", errors="replace")
@@ -336,7 +340,7 @@ def parse_document(source: str | Path, *, source_text: str | None = None) -> Par
         path_str = str(source)
         fmt = _detect_format(Path(path_str) if "." in path_str else None, raw_text)
 
-    markup = _preprocess_jsx_or_vue(raw_text, fmt) if fmt in ("jsx", "tsx", "vue") else raw_text
+    markup = _preprocess_jsx_or_vue(raw_text, fmt) if fmt in ("jsx", "tsx", "vue", "svelte") else raw_text
 
     builder = _TreeBuilder()
     builder.feed(markup)
